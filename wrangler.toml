@@ -1,6 +1,11 @@
+# Cloudflare Worker(接 GitHub,推 main 自動部署)。密碼 POS_KEY 設在 Worker 的 Settings → Variables and Secrets
 name = "niyan-booth"
+main = "src/worker.js"
 compatibility_date = "2025-06-01"
-pages_build_output_dir = "."
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
 
 # 跟出貨幫手共用 niyan-db,本站只用 pos_items / pos_sales 兩張表
 [[d1_databases]]
