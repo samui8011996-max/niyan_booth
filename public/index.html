@@ -436,7 +436,7 @@
       // 載具是 Code39,線很細:開手機內建辨識(Android 快很多)、高解析度、連續對焦、橫長掃描框
       scanner = new Html5Qrcode('reader', { formatsToSupport: [F.CODE_39], verbose: false, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
       await scanner.start({ facingMode: 'environment' },
-        { fps: 20, disableFlip: true, qrbox: (w, h) => ({ width: Math.floor(w * 0.94), height: Math.floor(Math.min(h * 0.4, w * 0.5)) }),
+        { fps: 20, disableFlip: true, qrbox: (w, h) => ({ width: Math.floor(w * 0.96), height: Math.floor(h * 0.7) }),   // 掃描範圍放大:框太窄條碼要對很準,反而難掃
           videoConstraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] } },
         txt => {
           const v = String(txt).trim().toUpperCase().replace(/^\*|\*$/g, '');
