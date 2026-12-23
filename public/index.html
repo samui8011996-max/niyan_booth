@@ -4,56 +4,56 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#c9a86e">
 <title>泥研 市集結帳</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <!-- 市集結帳(手機當收銀機)。後端 functions/pos.js;資料 D1 pos_items / pos_sales。掃條碼用 html5-qrcode(要用時才載入) -->
 <style>
-  :root { --bg:#f4f4f2; --card:#fff; --in:#ececea; --bd:#d9d9d5; --tx:#111; --dim:#5c5c59; --mute:#9a9a96; --ok:#2e7d32; --warn:#b26a00; --err:#c62828; }
+  :root { --bg:#f4f1ea; --card:#fbf9f4; --in:#ede6d8; --bd:#ddd2bf; --tx:#2a2826; --dim:#6b6459; --mute:#a39a8b; --acc:#c9a86e; --acc2:#b8955a; --ink:#323635; --ok:#2e7d32; --warn:#b26a00; --err:#c62828; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.5 "Noto Sans TC", system-ui, -apple-system, sans-serif; }
   button, input, select { font:inherit; color:inherit; }
-  .top { position:sticky; top:0; z-index:5; background:#111; color:#fff; display:flex; align-items:center; gap:6px; padding:8px 10px; padding-top:max(8px, env(safe-area-inset-top)); }
+  .top { position:sticky; top:0; z-index:5; background:var(--acc); color:var(--ink); display:flex; align-items:center; gap:6px; padding:8px 10px; padding-top:max(8px, env(safe-area-inset-top)); }
   .top b { font-size:16px; letter-spacing:.08em; margin-right:auto; }
-  .tab { background:none; border:0; color:#aaa; padding:6px 12px; border-radius:999px; cursor:pointer; }
-  .tab.on { background:#fff; color:#111; font-weight:700; }
+  .tab { background:none; border:0; color:rgba(50,54,53,.65); padding:6px 12px; border-radius:999px; cursor:pointer; }
+  .tab.on { background:var(--ink); color:var(--acc); font-weight:700; }
   .q { font-size:12px; background:var(--warn); color:#fff; border-radius:999px; padding:2px 8px; display:none; cursor:pointer; }
   main { max-width:760px; margin:0 auto; padding:10px 10px 150px; }
   .pane { display:none; } .pane.on { display:block; }
   .chips { display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none; }
-  .chip { flex:none; border:1px solid var(--bd); background:#fff; border-radius:999px; padding:5px 13px; cursor:pointer; white-space:nowrap; }
-  .chip.on { background:#111; color:#fff; border-color:#111; }
+  .chip { flex:none; border:1px solid var(--bd); background:var(--card); border-radius:999px; padding:5px 13px; cursor:pointer; white-space:nowrap; }
+  .chip.on { background:var(--acc); color:var(--ink); border-color:var(--acc); font-weight:700; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:8px; }
-  .it { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:10px 8px; text-align:left; cursor:pointer; min-height:68px; display:flex; flex-direction:column; justify-content:space-between; position:relative; }
-  .it:active { transform:scale(.97); background:var(--in); }
+  .it { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:10px 8px; text-align:left; cursor:pointer; min-height:68px; display:flex; flex-direction:column; justify-content:space-between; position:relative; }
+  .it:active { transform:scale(.97); background:var(--in); border-color:var(--acc); }
   .it span { font-size:14px; line-height:1.3; } .it em { font-style:normal; font-weight:700; font-size:15px; }
-  .it i { position:absolute; top:-6px; right:-6px; background:#111; color:#fff; border-radius:999px; font-style:normal; font-size:12px; min-width:22px; height:22px; display:grid; place-items:center; padding:0 5px; }
+  .it i { position:absolute; top:-6px; right:-6px; background:var(--ink); color:var(--acc); border-radius:999px; font-style:normal; font-size:12px; min-width:22px; height:22px; display:grid; place-items:center; padding:0 5px; }
   .it.extra { border-style:dashed; color:var(--dim); }
-  .cart { margin-top:12px; background:#fff; border:1px solid var(--bd); border-radius:12px; }
+  .cart { margin-top:12px; background:var(--card); border:1px solid var(--bd); border-radius:12px; }
   .ln { display:flex; align-items:center; gap:8px; padding:8px 10px; border-top:1px solid var(--in); }
   .ln:first-child { border-top:0; } .ln .n { flex:1; min-width:0; } .ln .n small { color:var(--mute); display:block; }
   .ln .s { font-weight:700; min-width:64px; text-align:right; }
-  .qb { width:32px; height:32px; border-radius:8px; border:1px solid var(--bd); background:#fff; cursor:pointer; font-size:18px; line-height:1; }
+  .qb { width:32px; height:32px; border-radius:8px; border:1px solid var(--bd); background:var(--card); cursor:pointer; font-size:18px; line-height:1; }
   .empty { color:var(--mute); text-align:center; padding:18px; }
-  .bar { position:fixed; left:0; right:0; bottom:0; z-index:6; background:#fff; border-top:1px solid var(--bd); padding:10px 12px; padding-bottom:max(10px, env(safe-area-inset-bottom)); display:flex; align-items:center; gap:10px; }
+  .bar { position:fixed; left:0; right:0; bottom:0; z-index:6; background:var(--card); border-top:1px solid var(--bd); padding:10px 12px; padding-bottom:max(10px, env(safe-area-inset-bottom)); display:flex; align-items:center; gap:10px; }
   .bar .tot { font-size:26px; font-weight:800; margin-right:auto; } .bar .tot small { font-size:13px; color:var(--dim); font-weight:400; margin-left:6px; }
-  .btn { border:0; border-radius:12px; padding:12px 18px; cursor:pointer; font-weight:700; background:#111; color:#fff; }
-  .btn.ghost { background:#fff; color:#111; border:1px solid var(--bd); font-weight:500; }
+  .btn { border:0; border-radius:12px; padding:12px 18px; cursor:pointer; font-weight:700; background:var(--acc); color:var(--ink); }
+  .btn.ghost { background:var(--card); color:var(--tx); border:1px solid var(--bd); font-weight:500; }
   .btn.sm { padding:6px 12px; font-size:13px; border-radius:9px; }
   .btn:disabled { opacity:.35; cursor:not-allowed; }
   .sheet-bg { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:20; display:none; align-items:flex-end; justify-content:center; }
   .sheet-bg.on { display:flex; }
   .sheet { background:var(--bg); width:100%; max-width:760px; max-height:92vh; overflow:auto; border-radius:18px 18px 0 0; padding:14px 14px max(16px, env(safe-area-inset-bottom)); }
   .sheet h3 { margin:2px 0 10px; display:flex; justify-content:space-between; align-items:center; }
-  .sec { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
+  .sec { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
   .sec > label { font-size:13px; color:var(--dim); display:block; margin-bottom:6px; }
   .pills { display:flex; flex-wrap:wrap; gap:6px; }
-  .pill { border:1px solid var(--bd); background:#fff; border-radius:999px; padding:7px 14px; cursor:pointer; }
-  .pill.on { background:#111; color:#fff; border-color:#111; font-weight:700; }
+  .pill { border:1px solid var(--bd); background:var(--card); border-radius:999px; padding:7px 14px; cursor:pointer; }
+  .pill.on { background:var(--acc); color:var(--ink); border-color:var(--acc); font-weight:700; }
   .row { display:flex; gap:8px; align-items:center; }
   input.f { flex:1; min-width:0; border:1px solid var(--bd); background:var(--in); border-radius:10px; padding:10px 12px; font-size:17px; letter-spacing:.04em; }
-  input.f:focus { outline:2px solid #111; background:#fff; }
+  input.f:focus { outline:2px solid var(--acc); background:var(--card); }
   .hint { font-size:12px; color:var(--mute); margin-top:4px; min-height:18px; } .hint.bad { color:var(--err); } .hint.good { color:var(--ok); }
   .pays2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .pays2 .pill { border-radius:12px; padding:14px; font-size:17px; text-align:center; }
@@ -62,33 +62,33 @@
   .cash-top div, .chg { border-radius:12px; padding:10px 14px; background:var(--in); }
   .cash small, .chg small { display:block; font-size:13px; color:var(--dim); }
   .cash-top b { font-size:24px; font-weight:800; }
-  .chg { margin-top:8px; background:#111; color:#fff; display:flex; align-items:baseline; justify-content:space-between; }
-  .chg small { color:#bbb; font-size:15px; } .chg b { font-size:40px; font-weight:800; letter-spacing:.02em; }
+  .chg { margin-top:8px; background:var(--ink); color:var(--acc); display:flex; align-items:baseline; justify-content:space-between; }
+  .chg small { color:#c8c2b6; font-size:15px; } .chg b { font-size:40px; font-weight:800; letter-spacing:.02em; }
   .chg.wait b { font-size:18px; font-weight:500; color:#bbb; }
-  .chg.bad { background:var(--err); } .chg.bad small { color:#fdd; }
+  .chg.bad { background:var(--err); color:#fff; } .chg.bad small { color:#fdd; }
   .qgrid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:10px; }
-  .qgrid button { border:1px solid var(--bd); background:#fff; border-radius:12px; padding:12px 4px; font-size:18px; font-weight:700; cursor:pointer; }
-  .qgrid button.on { background:#111; color:#fff; border-color:#111; }
-  .qgrid button small { display:block; font-size:12px; font-weight:400; color:var(--dim); } .qgrid button.on small { color:#bbb; }
-  .qgrid input { grid-column:span 3; border:1px solid var(--bd); background:#fff; border-radius:12px; padding:12px; font-size:18px; text-align:center; }
+  .qgrid button { border:1px solid var(--bd); background:var(--card); border-radius:12px; padding:12px 4px; font-size:18px; font-weight:700; cursor:pointer; }
+  .qgrid button.on { background:var(--acc); color:var(--ink); border-color:var(--acc); }
+  .qgrid button small { display:block; font-size:12px; font-weight:400; color:var(--dim); } .qgrid button.on small { color:var(--ink); }
+  .qgrid input { grid-column:span 3; border:1px solid var(--bd); background:var(--card); border-radius:12px; padding:12px; font-size:18px; text-align:center; }
   #cam { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; }
   #cam.on { display:flex; } #reader { flex:1; } #reader video { object-fit:cover; }
   #cam .cb { padding:14px; padding-bottom:max(14px, env(safe-area-inset-bottom)); display:flex; gap:10px; justify-content:center; color:#fff; align-items:center; font-size:14px; }
-  .toast { position:fixed; left:50%; top:70px; transform:translateX(-50%); background:#111; color:#fff; padding:10px 18px; border-radius:12px; z-index:50; display:none; max-width:90vw; text-align:center; }
-  .toast.bad { background:var(--err); }
+  .toast { position:fixed; left:50%; top:70px; transform:translateX(-50%); background:var(--ink); color:var(--acc); padding:10px 18px; border-radius:12px; z-index:50; display:none; max-width:90vw; text-align:center; }
+  .toast.bad { background:var(--err); color:#fff; }
   .sum { display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:8px; margin:10px 0; }
-  .sum div { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:8px 10px; } .sum small { color:var(--dim); display:block; font-size:12px; } .sum b { font-size:18px; }
-  .sale { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+  .sum div { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:8px 10px; } .sum small { color:var(--dim); display:block; font-size:12px; } .sum b { font-size:18px; }
+  .sale { background:var(--card); border:1px solid var(--bd); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
   .sale.void { opacity:.45; } .sale.void .amt { text-decoration:line-through; }
   .sale .h { display:flex; gap:8px; align-items:baseline; } .sale .amt { font-weight:800; font-size:18px; margin-left:auto; }
   .sale .meta { font-size:13px; color:var(--dim); } .sale .tags { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
   .tag { font-size:13px; border-radius:6px; padding:1px 8px; background:var(--in); font-family:ui-monospace, Consolas, monospace; }
-  .st-待開 { background:#fff1dc; color:#7a4100; } .st-已開 { background:#e3f2e5; color:var(--ok); } .st-不用開 { background:var(--in); color:var(--dim); }
+  .st-待開 { background:var(--card)1dc; color:#7a4100; } .st-已開 { background:#e3f2e5; color:var(--ok); } .st-不用開 { background:var(--in); color:var(--dim); }
   .acts { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
   .tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .tools input[type=date] { border:1px solid var(--bd); border-radius:9px; padding:6px 8px; background:#fff; }
+  .tools input[type=date] { border:1px solid var(--bd); border-radius:9px; padding:6px 8px; background:var(--card); }
   .ed { display:grid; grid-template-columns:90px 1fr 80px 56px 40px; gap:6px; align-items:center; padding:6px 0; border-bottom:1px solid var(--in); }
-  .ed input { border:1px solid var(--bd); border-radius:8px; padding:7px 8px; width:100%; min-width:0; background:#fff; }
+  .ed input { border:1px solid var(--bd); border-radius:8px; padding:7px 8px; width:100%; min-width:0; background:var(--card); }
   .ed.off input { color:var(--mute); }
   .ed .del { border:0; background:none; color:var(--err); cursor:pointer; font-size:18px; }
   #login { max-width:320px; margin:60px auto; text-align:center; }
@@ -155,6 +155,13 @@
       </div>
     </div>
     <div class="sec">
+      <label>顧客資料（都選填）</label>
+      <input class="f" id="cname" maxlength="30" autocomplete="off" placeholder="姓名" style="width:100%;font-size:16px">
+      <input class="f" id="cphone" type="tel" maxlength="20" autocomplete="off" placeholder="電話" style="width:100%;font-size:16px;margin-top:6px">
+      <input class="f" id="cemail" type="email" maxlength="80" autocomplete="off" autocapitalize="off" placeholder="Email" style="width:100%;font-size:16px;margin-top:6px;letter-spacing:0">
+      <div class="hint" id="emailHint"></div>
+    </div>
+    <div class="sec">
       <label>發票：手機載具</label>
       <div class="row"><input class="f" id="carrier" placeholder="/ABC1234" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn" id="scan">📷 掃描</button></div>
       <div class="hint" id="carrierHint"></div>
@@ -179,7 +186,10 @@
 
 <div id="cam">
   <div id="reader"></div>
-  <div class="cb"><span>對準客人手機上的載具條碼</span><button class="btn ghost" id="camClose">取消</button></div>
+  <div class="cb" style="flex-direction:column;gap:8px">
+    <span>條碼橫放、填滿框框，距離約 15 公分；反光就請客人把螢幕調亮或稍微斜一點</span>
+    <div class="row"><button class="btn ghost" id="zoomBtn" style="display:none">放大 2×</button><button class="btn ghost" id="camClose">取消</button></div>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -315,7 +325,7 @@
   }
   function openSheet() {
     $('sTot').textContent = money(total());
-    ['carrier', 'taxId', 'donate', 'note'].forEach(id => $(id).value = '');
+    ['cname', 'cphone', 'cemail', 'carrier', 'taxId', 'donate', 'note'].forEach(id => $(id).value = '');
     drawPays(); check(); $('sheetBg').classList.add('on');
   }
   const closeSheet = () => $('sheetBg').classList.remove('on');
@@ -329,15 +339,18 @@
     $('due').textContent = money(t);
     $('cashQuick').innerHTML = quick.map(v => `<button data-v="${v}">${money(v)}${v === t ? '<small>剛好</small>' : ''}</button>`).join('') +
       '<input id="paid" inputmode="numeric" placeholder="其他金額，自己輸入">';
-    $('paid').addEventListener('input', check);
+    quickPaid = null;
+    $('paid').addEventListener('input', () => { quickPaid = null; check(); });
   }
   $('pays').onclick = e => { const b = e.target.closest('.pill'); if (b) { pay = b.dataset.p; localStorage.setItem(LS.pay, pay); drawPays(); check(); } };
-  $('cashQuick').onclick = e => { const b = e.target.closest('button'); if (b) { $('paid').value = b.dataset.v; check(); } };
-  ['carrier', 'taxId', 'donate'].forEach(id => $(id).addEventListener('input', check));
+  let quickPaid = null;   // 點快速金額鈕的收現;自己輸入的優先
+  const paidNow = () => $('paid').value !== '' ? parseInt($('paid').value, 10) : quickPaid;
+  $('cashQuick').onclick = e => { const b = e.target.closest('button'); if (b) { quickPaid = Number(b.dataset.v); $('paid').value = ''; check(); } };
+  ['cemail', 'carrier', 'taxId', 'donate'].forEach(id => $(id).addEventListener('input', check));
   function hint(id, msg, cls) { $(id).textContent = msg; $(id).className = 'hint' + (cls ? ' ' + cls : ''); }
   function check() {
     let ok = true;
-    const t = total(), paid = $('paid').value === '' ? null : parseInt($('paid').value, 10);
+    const t = total(), paid = paidNow();
     if (pay === '現金') {
       document.querySelectorAll('#cashQuick button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) === paid));
       $('got').textContent = paid == null || isNaN(paid) ? '—' : money(paid);
@@ -353,6 +366,8 @@
     else { hint('carrierHint', '格式不對：手機條碼是 / 加 7 碼（共 8 碼）', 'bad'); ok = false; }
     const x = $('taxId').value.trim();
     if (!x) hint('taxHint', ''); else if (isTaxId(x)) hint('taxHint', '✓ 統編正確', 'good'); else { hint('taxHint', x.length < 8 ? '統編是 8 碼' : '統編檢查碼不對，請再確認', 'bad'); ok = false; }
+    const em = $('cemail').value.trim();
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { hint('emailHint', 'Email 格式不對', 'bad'); ok = false; } else hint('emailHint', '');
     const d = $('donate').value.trim();
     if (!d) hint('donateHint', ''); else if (!/^[0-9]{3,7}$/.test(d)) { hint('donateHint', '捐贈碼是 3~7 位數字', 'bad'); ok = false; }
     else if (c || x) { hint('donateHint', '捐贈就不能再填載具或統編', 'bad'); ok = false; } else hint('donateHint', '✓', 'good');
@@ -364,8 +379,8 @@
     const sale = {
       cid: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
       at: nowTw(), lines: cart.map(l => ({ ...l })), total: total(), pay,
-      paid: pay === '現金' && $('paid').value !== '' ? $('paid').value : '', carrier: $('carrier').value, taxId: $('taxId').value.trim(),
-      donate: $('donate').value.trim(), note: $('note').value.trim(),
+      paid: pay === '現金' && paidNow() != null && !isNaN(paidNow()) ? paidNow() : '', carrier: $('carrier').value, taxId: $('taxId').value.trim(),
+      donate: $('donate').value.trim(), note: $('note').value.trim(), name: $('cname').value.trim(), phone: $('cphone').value.trim(), email: $('cemail').value.trim(),
     };
     const q = load(LS.queue, []); q.push(sale); save(LS.queue, q);   // 先存手機,送成功再刪
     cart = []; drawCart(); closeSheet();
@@ -413,9 +428,11 @@
       await loadLib();
       $('cam').classList.add('on');
       const F = Html5QrcodeSupportedFormats;
-      scanner = new Html5Qrcode('reader', { formatsToSupport: [F.CODE_39, F.QR_CODE], useBarCodeDetectorIfSupported: true, verbose: false });
+      // 載具是 Code39,線很細:開手機內建辨識(Android 快很多)、高解析度、連續對焦、橫長掃描框
+      scanner = new Html5Qrcode('reader', { formatsToSupport: [F.CODE_39], verbose: false, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
       await scanner.start({ facingMode: 'environment' },
-        { fps: 15, qrbox: (w, h) => ({ width: Math.min(w * 0.9, 420), height: Math.min(h * 0.3, 160) }) },
+        { fps: 20, disableFlip: true, qrbox: (w, h) => ({ width: Math.floor(w * 0.94), height: Math.floor(Math.min(h * 0.4, w * 0.5)) }),
+          videoConstraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: 'continuous' }] } },
         txt => {
           const v = String(txt).trim().toUpperCase().replace(/^\*|\*$/g, '');
           if (!isMobile(v) && !isCitizen(v)) return;   // 掃到別的條碼就忽略,繼續掃
@@ -424,9 +441,24 @@
           if (old && old !== v) toast(`載具已換成 ${v}`);
           stopScan(); check();
         }, () => {});
+      setupZoom();
     } catch (e) { stopScan(); toast(e.message || '開不了相機，請允許相機權限', true); }
   };
+  let zoomed = false;
+  function setupZoom() {
+    try {
+      const cap = scanner.getRunningTrackCapabilities();
+      if (!cap || !cap.zoom) return;
+      $('zoomBtn').style.display = ''; zoomed = false; $('zoomBtn').textContent = '放大 2×';
+      $('zoomBtn').onclick = () => {
+        zoomed = !zoomed;
+        scanner.applyVideoConstraints({ advanced: [{ zoom: zoomed ? Math.min(2, cap.zoom.max) : Math.max(1, cap.zoom.min) }] }).catch(() => {});
+        $('zoomBtn').textContent = zoomed ? '還原 1×' : '放大 2×';
+      };
+    } catch (_) {}
+  }
   async function stopScan() {
+    $('zoomBtn').style.display = 'none';
     $('cam').classList.remove('on');
     if (scanner) { try { if (scanner.isScanning) await scanner.stop(); scanner.clear(); } catch (_) {} scanner = null; }
   }
@@ -453,7 +485,7 @@
     $('sales').innerHTML = list.length ? list.map(s => {
       const ls = JSON.parse(s.品項 || '[]');
       return `<div class="sale${s.作廢 ? ' void' : ''}">
-        <div class="h"><b>#${s.id}</b><span class="meta">${esc(s.結帳時間.slice(5, 16))}・${esc(s.付款方式)}</span><span class="amt">${money(s.金額)}</span></div>
+        <div class="h"><b>#${s.id}</b><span class="meta">${esc(s.結帳時間.slice(5, 16))}・${esc(s.付款方式)}${[s.顧客, s.電話, s.Email].filter(Boolean).map(v => '・' + esc(v)).join('')}</span><span class="amt">${money(s.金額)}</span></div>
         <div class="meta">${ls.map(l => esc(l.name.replace(/^.*?・/, '')) + (l.qty > 1 ? '×' + l.qty : '')).join('、')}${s.備註 ? '｜' + esc(s.備註) : ''}</div>
         <div class="tags">${s.作廢 ? '<span class="tag">已作廢</span>' : `<span class="tag st-${esc(s.發票狀態)}">${esc(s.發票狀態)}${s.發票號碼 ? ' ' + esc(s.發票號碼) : ''}</span>`}
           ${s.載具 ? `<span class="tag">載具 ${esc(s.載具)}</span>` : ''}${s.統編 ? `<span class="tag">統編 ${esc(s.統編)}</span>` : ''}${s.捐贈碼 ? `<span class="tag">捐贈 ${esc(s.捐贈碼)}</span>` : ''}
@@ -479,11 +511,11 @@
   };
   $('csv').onclick = () => {
     if (!sales.length) return toast('沒有資料', true);
-    const head = ['編號', '結帳時間', '品項', '金額', '付款方式', '收款', '載具', '統編', '捐贈碼', '發票狀態', '發票號碼', '作廢', '備註'];
-    const rows = sales.map(s => [s.id, s.結帳時間, JSON.parse(s.品項 || '[]').map(l => `${l.name} ${l.price}x${l.qty}`).join('；'), s.金額, s.付款方式, s.收款 ?? '',
+    const head = ['編號', '結帳時間', '顧客', '電話', 'Email', '品項', '金額', '付款方式', '收款', '載具', '統編', '捐贈碼', '發票狀態', '發票號碼', '作廢', '備註'];
+    const rows = sales.map(s => [s.id, s.結帳時間, s.顧客 || '', s.電話 || '', s.Email || '', JSON.parse(s.品項 || '[]').map(l => `${l.name} ${l.price}x${l.qty}`).join('；'), s.金額, s.付款方式, s.收款 ?? '',
       s.載具 || '', s.統編 || '', s.捐贈碼 || '', s.發票狀態, s.發票號碼 || '', s.作廢 ? '是' : '', s.備註 || '']);
     // 載具/統編前面加 = 和引號,Excel 才不會把 0 開頭吃掉
-    const cell = (v, k) => { const t = String(v); return (k === 7 && t) ? `="${t}"` : '"' + t.replace(/"/g, '""') + '"'; };
+    const cell = (v, k) => { const t = String(v); return ((k === 3 || k === 10 || k === 11) && t) ? `="${t}"` : '"' + t.replace(/"/g, '""') + '"'; };
     const csv = '\ufeff' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
     a.download = `市集結帳_${$('dFrom').value}_${$('dTo').value}.csv`; a.click();

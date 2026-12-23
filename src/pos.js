@@ -80,7 +80,7 @@ async function ensureTable(DB) {
     DB.prepare('CREATE TABLE IF NOT EXISTS pos_sales (' +
       'id INTEGER PRIMARY KEY AUTOINCREMENT, "cid" TEXT NOT NULL UNIQUE, "結帳時間" TEXT NOT NULL, "品項" TEXT NOT NULL, ' +
       '"金額" INTEGER NOT NULL, "付款方式" TEXT NOT NULL, "收款" INTEGER, "載具" TEXT, "統編" TEXT, "捐贈碼" TEXT, ' +
-      '"備註" TEXT, "發票狀態" TEXT NOT NULL, "發票號碼" TEXT, "作廢" INTEGER NOT NULL DEFAULT 0, "更新時間" TEXT NOT NULL)'),
+      '"備註" TEXT, "發票狀態" TEXT NOT NULL, "發票號碼" TEXT, "作廢" INTEGER NOT NULL DEFAULT 0, "更新時間" TEXT NOT NULL, "顧客" TEXT, "電話" TEXT, "Email" TEXT)'),
     DB.prepare('CREATE INDEX IF NOT EXISTS pos_sales_time ON pos_sales ("結帳時間")'),
   ]);
   const has = await DB.prepare('SELECT id FROM pos_items LIMIT 1').first();
@@ -136,14 +136,16 @@ async function sale(DB, b) {
   const pay = PAYS.includes(b.pay) ? b.pay : '現金';
   const paid = b.paid === '' || b.paid == null ? null : int(b.paid);
   const carrier = text(b.carrier, 20).toUpperCase(), taxId = text(b.taxId, 8), donate = text(b.donate, 7);
+  const phone = text(b.phone, 20).replace(/[^\d+#-]/g, ''), email = text(b.email, 80);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Email 格式不對');
   if (carrier && !isMobile(carrier) && !isCitizen(carrier)) return fail('載具格式不對');
   if (taxId && !isTaxId(taxId)) return fail('統編不對');
   if (donate && !isDonate(donate)) return fail('捐贈碼要 3~7 位數字');
   if (donate && (carrier || taxId)) return fail('捐贈的發票不能同時有載具或統編');
   const at = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(b.at || '') ? b.at : tw();   // 斷網補送時用手機當下的時間
-  await DB.prepare('INSERT OR IGNORE INTO pos_sales ("cid","結帳時間","品項","金額","付款方式","收款","載具","統編","捐贈碼","備註","發票狀態","更新時間") ' +
-    'VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
-    .bind(cid, at, JSON.stringify(clean), total, pay, Number.isFinite(paid) ? paid : null,
+  await DB.prepare('INSERT OR IGNORE INTO pos_sales ("cid","結帳時間","品項","金額","付款方式","顧客","電話","Email","收款","載具","統編","捐贈碼","備註","發票狀態","更新時間") ' +
+    'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+    .bind(cid, at, JSON.stringify(clean), total, pay, text(b.name, 30), phone, email, Number.isFinite(paid) ? paid : null,
       carrier, taxId, donate, text(b.note, 200), total === 0 ? '不用開' : '待開', tw()).run();
   const row = await DB.prepare('SELECT id FROM pos_sales WHERE cid=?').bind(cid).first();
   return json({ ok: true, id: row && row.id });
