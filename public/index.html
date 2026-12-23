@@ -262,23 +262,21 @@
     $('grid').innerHTML = list.map(i => {
       const q = qtyOf(i.名稱);
       return `<button class="it" data-id="${i.id}"><span>${esc(i.名稱)}</span><em>${money(i.價格)}</em>${q ? `<i>${q}</i>` : ''}</button>`;
-    }).join('') + '<button class="it extra" data-x="new"><span>新增商品</span><em>＋</em></button><button class="it extra" data-x="custom"><span>自訂金額</span><em>＋</em></button><button class="it extra" data-x="discount"><span>折扣</span><em>－</em></button>';
+    }).join('') + '<button class="it extra" data-x="new"><span>新增商品</span><em>＋</em></button><button class="it extra" data-x="discount"><span>折扣</span><em>－</em></button>';
   }
   $('cats').onclick = e => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; drawGrid(); } };
   $('grid').onclick = e => {
     const b = e.target.closest('.it'); if (!b) return;
     if (b.dataset.x === 'new') {
-      const name = (prompt('新商品名稱') || '').trim(); if (!name) return;
-      const price = parseInt(prompt(`「${name}」多少錢？`), 10); if (!(price >= 0)) return toast('價格不對', true);
+      // 新增商品和自訂金額合一:先加進這一筆,再問要不要存成常用商品
+      const name = (prompt('商品名稱') || '').trim(); if (!name) return;
+      const price = parseInt(prompt(`「${name}」多少錢？`), 10); if (!(price > 0)) return toast('價格不對', true);
+      if (!confirm(`下次也要顯示「${name} ${money(price)}」嗎？\n\n確定＝存進商品清單\n取消＝只算這一次`)) { addLine(name, price); return; }
       const last = items[items.length - 1];
       call('item', { cat: last ? last.分類 : '商品', name, price, sort: (last ? last.排序 : 0) + 10, on: true })
         .then(j => { items = j.items; save(LS.items, items); addLine(name, price); toast(`已新增「${name}」`); })
         .catch(err => toast(err.message, true));
       return;
-    }
-    if (b.dataset.x === 'custom') {
-      const v = parseInt(prompt('自訂金額（例如手作體驗、其他商品）'), 10); if (!(v > 0)) return;
-      const n = prompt('品名（可空白）', '其他') || '其他'; addLine(n, v); return;
     }
     if (b.dataset.x === 'discount') {
       const t = total(); if (t <= 0) return toast('先點商品再打折', true);
