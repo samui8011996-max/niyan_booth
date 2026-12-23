@@ -172,8 +172,9 @@
       <div class="hint" id="taxHint"></div>
     </div>
     <div class="sec">
-      <label>捐贈碼（愛心碼，捐發票才填；不能跟載具／統編同時填）</label>
-      <input class="f" id="donate" inputmode="numeric" maxlength="7" placeholder="3~7 碼" style="width:100%">
+      <label>捐發票（不能跟載具／統編同時選）</label>
+      <input type="hidden" id="donate">
+      <button class="pill" id="donateBtn" style="width:100%;padding:12px;border-radius:12px;font-size:16px">捐給 台灣之心愛護動物協會（978）</button>
       <div class="hint" id="donateHint"></div>
     </div>
     <div class="sec">
@@ -346,7 +347,9 @@
   let quickPaid = null;   // 點快速金額鈕的收現;自己輸入的優先
   const paidNow = () => $('paid').value !== '' ? parseInt($('paid').value, 10) : quickPaid;
   $('cashQuick').onclick = e => { const b = e.target.closest('button'); if (b) { quickPaid = Number(b.dataset.v); $('paid').value = ''; check(); } };
-  ['cemail', 'carrier', 'taxId', 'donate'].forEach(id => $(id).addEventListener('input', check));
+  ['cemail', 'carrier', 'taxId'].forEach(id => $(id).addEventListener('input', check));
+  const DONATE = '978';   // 統一捐給 台灣之心愛護動物協會
+  $('donateBtn').onclick = () => { $('donate').value = $('donate').value ? '' : DONATE; check(); };
   function hint(id, msg, cls) { $(id).textContent = msg; $(id).className = 'hint' + (cls ? ' ' + cls : ''); }
   function check() {
     let ok = true;
@@ -369,8 +372,9 @@
     const em = $('cemail').value.trim();
     if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { hint('emailHint', 'Email 格式不對', 'bad'); ok = false; } else hint('emailHint', '');
     const d = $('donate').value.trim();
+    $('donateBtn').classList.toggle('on', !!d); $('donateBtn').textContent = (d ? '✓ 已選 ' : '') + '捐給 台灣之心愛護動物協會（978）';
     if (!d) hint('donateHint', ''); else if (!/^[0-9]{3,7}$/.test(d)) { hint('donateHint', '捐贈碼是 3~7 位數字', 'bad'); ok = false; }
-    else if (c || x) { hint('donateHint', '捐贈就不能再填載具或統編', 'bad'); ok = false; } else hint('donateHint', '✓', 'good');
+    else if (c || x) { hint('donateHint', '捐贈就不能再填載具或統編', 'bad'); ok = false; } else hint('donateHint', '');
     $('confirm').disabled = !ok;
     return ok;
   }
@@ -488,7 +492,7 @@
         <div class="h"><b>#${s.id}</b><span class="meta">${esc(s.結帳時間.slice(5, 16))}・${esc(s.付款方式)}${[s.顧客, s.電話, s.Email].filter(Boolean).map(v => '・' + esc(v)).join('')}</span><span class="amt">${money(s.金額)}</span></div>
         <div class="meta">${ls.map(l => esc(l.name.replace(/^.*?・/, '')) + (l.qty > 1 ? '×' + l.qty : '')).join('、')}${s.備註 ? '｜' + esc(s.備註) : ''}</div>
         <div class="tags">${s.作廢 ? '<span class="tag">已作廢</span>' : `<span class="tag st-${esc(s.發票狀態)}">${esc(s.發票狀態)}${s.發票號碼 ? ' ' + esc(s.發票號碼) : ''}</span>`}
-          ${s.載具 ? `<span class="tag">載具 ${esc(s.載具)}</span>` : ''}${s.統編 ? `<span class="tag">統編 ${esc(s.統編)}</span>` : ''}${s.捐贈碼 ? `<span class="tag">捐贈 ${esc(s.捐贈碼)}</span>` : ''}
+          ${s.載具 ? `<span class="tag">載具 ${esc(s.載具)}</span>` : ''}${s.統編 ? `<span class="tag">統編 ${esc(s.統編)}</span>` : ''}${s.捐贈碼 ? `<span class="tag">捐贈 ${esc(s.捐贈碼)}${s.捐贈碼 === '978' ? ' 台灣之心' : ''}</span>` : ''}
           ${!s.載具 && !s.統編 && !s.捐贈碼 ? '<span class="tag">無載具</span>' : ''}</div>
         <div class="acts">${s.作廢 ? `<button class="btn sm ghost" data-a="unvoid" data-id="${s.id}">取消作廢</button>` :
           `${s.載具 ? `<button class="btn sm ghost" data-a="copy" data-v="${esc(s.載具)}">複製載具</button>` : ''}
