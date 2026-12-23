@@ -139,8 +139,20 @@
 
 <div class="bar" id="bar">
   <div class="tot" id="tot">$0<small id="cnt"></small></div>
+  <button class="btn" id="quickAmt" style="background:var(--ink);color:var(--acc)">輸入金額</button>
   <button class="btn ghost" id="clear">清空</button>
   <button class="btn" id="checkout" disabled>結帳</button>
+</div>
+
+<!-- 只輸入金額就結帳 -->
+<div class="sheet-bg" id="amtBg">
+  <div class="sheet">
+    <h3><span>輸入金額直接結帳</span><button class="btn sm ghost" id="amtClose">返回</button></h3>
+    <div class="sec"><label>金額</label>
+      <input class="f" id="amt" type="number" inputmode="numeric" min="1" placeholder="0" style="width:100%;font-size:32px;font-weight:800;text-align:center">
+    </div>
+    <button class="btn" id="amtGo" style="width:100%;padding:16px;font-size:18px">下一步：付款</button>
+  </div>
 </div>
 
 <!-- 結帳面板 -->
@@ -331,6 +343,20 @@
     drawPays(); check(); $('sheetBg').classList.add('on');
   }
   const closeSheet = () => $('sheetBg').classList.remove('on');
+  // 不點品項,只輸入金額:這筆就只有一行「未分品項」
+  $('quickAmt').onclick = () => {
+    if (cart.length && !confirm('目前已點的品項會清掉，改成只輸入金額？')) return;
+    $('amt').value = ''; $('amtBg').classList.add('on'); setTimeout(() => $('amt').focus(), 50);
+  };
+  $('amtClose').onclick = () => $('amtBg').classList.remove('on');
+  $('amtBg').onclick = e => { if (e.target === $('amtBg')) $('amtBg').classList.remove('on'); };
+  $('amt').onkeydown = e => { if (e.key === 'Enter') $('amtGo').click(); };
+  $('amtGo').onclick = () => {
+    const v = parseInt($('amt').value, 10);
+    if (!(v > 0 && v <= 1000000)) return toast('請輸入金額', true);
+    cart = [{ name: '未分品項', price: v, qty: 1 }]; drawCart();
+    $('amtBg').classList.remove('on'); openSheet();
+  };
   $('checkout').onclick = openSheet; $('sClose').onclick = closeSheet;
   $('sheetBg').onclick = e => { if (e.target === $('sheetBg')) closeSheet(); };
   function drawPays() {
