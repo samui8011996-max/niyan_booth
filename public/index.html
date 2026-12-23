@@ -72,8 +72,10 @@
   .qgrid button small { display:block; font-size:12px; font-weight:400; color:var(--dim); } .qgrid button.on small { color:var(--ink); }
   .qgrid input { grid-column:span 3; border:1px solid var(--bd); background:var(--card); border-radius:12px; padding:12px; font-size:18px; text-align:center; }
   #cam { position:fixed; inset:0; background:#000; z-index:40; display:none; flex-direction:column; }
-  #cam.on { display:flex; } #reader { flex:1; } #reader video { object-fit:cover; }
-  #cam .cb { padding:14px; padding-bottom:max(14px, env(safe-area-inset-bottom)); display:flex; gap:10px; justify-content:center; color:#fff; align-items:center; font-size:14px; }
+  #cam.on { display:flex; } #reader { flex:none; width:100%; margin:auto 0; max-height:100%; } #reader video { object-fit:cover; }
+  #reader { overflow:hidden; }
+  #camX { position:fixed; top:max(10px, env(safe-area-inset-top)); right:10px; z-index:42; width:44px; height:44px; border-radius:50%; border:0; background:rgba(0,0,0,.6); color:#fff; font-size:22px; cursor:pointer; }
+  #cam .cb { position:fixed; left:0; right:0; bottom:0; z-index:41; background:rgba(0,0,0,.72); padding:12px 14px; padding-bottom:max(14px, env(safe-area-inset-bottom)); display:flex; text-align:center; gap:10px; justify-content:center; color:#fff; align-items:center; font-size:14px; }
   .toast { position:fixed; left:50%; top:70px; transform:translateX(-50%); background:var(--ink); color:var(--acc); padding:10px 18px; border-radius:12px; z-index:50; display:none; max-width:90vw; text-align:center; }
   .toast.bad { background:var(--err); color:#fff; }
   .sum { display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:8px; margin:10px 0; }
@@ -187,6 +189,7 @@
 
 <div id="cam">
   <div id="reader"></div>
+  <button id="camX" title="取消">✕</button>
   <div class="cb" style="flex-direction:column;gap:8px">
     <span>條碼橫放、填滿框框，距離約 15 公分；反光就請客人把螢幕調亮或稍微斜一點</span>
     <div class="row"><button class="btn ghost" id="zoomBtn" style="display:none">放大 2×</button><button class="btn ghost" id="camClose">取消</button></div>
@@ -464,7 +467,7 @@
     $('cam').classList.remove('on');
     if (scanner) { try { if (scanner.isScanning) await scanner.stop(); scanner.clear(); } catch (_) {} scanner = null; }
   }
-  $('camClose').onclick = stopScan;
+  $('camClose').onclick = stopScan; $('camX').onclick = stopScan;
 
   // ---------- 紀錄 ----------
   let sales = [], onlyTodo = false;
