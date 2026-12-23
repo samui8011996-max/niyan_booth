@@ -344,7 +344,7 @@
   // ---------- 斷網補送 ----------
   let flushing = false;
   async function flush() {
-    if (flushing || !key) return load(LS.queue, []).length;
+    if (flushing) return load(LS.queue, []).length;
     flushing = true;
     try {
       for (;;) {
@@ -492,8 +492,7 @@
 
   // ---------- 開始 ----------
   drawCart();
-  if (!key) showLogin();
-  else refreshItems().then(flush).catch(e => { if (!/密碼/.test(e.message)) toast('離線中，用上次的商品清單', true); flush(); });
+  refreshItems().then(flush).catch(e => { if (!/密碼/.test(e.message)) toast('離線中，用上次的商品清單', true); flush(); });
 })();
 </script>
 </body>

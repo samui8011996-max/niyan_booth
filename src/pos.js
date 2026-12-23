@@ -3,7 +3,7 @@
 // 前台:public/index.html(手機當收銀機)—— 點商品算錢、掃手機載具、記統編／捐贈碼／付款方式
 // 發票先不開:每筆結帳存進 D1 pos_sales,之後在「紀錄」分頁照清單到發票平台手動補開,開完標「已開」填發票號碼
 // 資料在 D1:pos_items 商品、pos_sales 結帳紀錄
-// 密碼:POS_KEY(沒設就用 FARM_KEY,再沒有用 LEADS_KEY)
+// 密碼:Worker 的 POS_KEY。使用者 2026-12-23 決定不設密碼(打開就能用);之後在 Cloudflare 設了 POS_KEY 就會自動要密碼
 // 斷網時前台先把結帳存在手機,連上再補送;每筆帶 cid(手機產生的編號),重送不會重複
 // ===================================================================
 
@@ -60,9 +60,8 @@ export async function onRequestPost({ request, env }) {
   if (!body || typeof body !== 'object') return fail('資料格式不對');
   try {
     if (!env.DB) throw new Error('D1 尚未綁定(DB)');
-    const want = String(env.POS_KEY || env.FARM_KEY || env.LEADS_KEY || '');
-    if (!want) return fail('還沒設定密碼(Cloudflare Pages 環境變數 POS_KEY)');
-    if (String(body.key || '') !== want) return fail('密碼不對', { badKey: true });
+    const want = String(env.POS_KEY || '');
+    if (want && String(body.key || '') !== want) return fail('密碼不對', { badKey: true });   // 沒設 POS_KEY = 不用密碼
     const DB = env.DB;
     await ensureTable(DB);
     switch (body.action) {
